@@ -1,4 +1,5 @@
 import json
+import logging
 import shutil
 import uuid
 from datetime import datetime, timezone
@@ -25,6 +26,7 @@ router = APIRouter(prefix="/api")
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "storage" / "uploads"
 ALLOWED_TYPES = {".pdf", ".txt", ".docx"}
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+logger = logging.getLogger(__name__)
 
 
 def utc_now() -> str:
@@ -218,9 +220,13 @@ async def upload_document(file: UploadFile = File(...)):
             db.execute("UPDATE documents SET status = 'ready' WHERE id = ?", (document_id,))
         return {"id": document_id, "filename": filename, "file_type": suffix, "status": "ready", "created_at": created_at}
     except Exception as exc:
+        logger.exception("Failed to process uploaded document %s", filename)
         with db_session() as db:
             db.execute("UPDATE documents SET status = 'failed' WHERE id = ?", (document_id,))
-        raise HTTPException(status_code=422, detail="The document could not be processed. It may be corrupted or contain no readable text.") from exc
+        message = "The document contains no readable text. Export it as text-based PDF, TXT, or DOCX."
+        if "no readable text" not in str(exc).lower():
+            message = "The document could not be processed. Check that it is valid and under 25 MB."
+        raise HTTPException(status_code=422, detail=message) from exc
 
 
 @router.get("/documents")

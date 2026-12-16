@@ -18,7 +18,7 @@ async def lifespan(application: FastAPI):
 app = FastAPI(
     title="ጥበብ AI (TIBEB AI)",
     version="0.1.0",
-    description="FastAPI backend for document-grounded learning assistance",
+    description="FastAPI backend for document grounded learning assistance",
     lifespan=lifespan,
 )
 
