@@ -10,3 +10,4 @@ TIBEB AI is an academic learning assistant designed to help students study with 
 - Storage: SQLite and a local vector store
 
 # tibeb-ai
+# tibeb-ai
