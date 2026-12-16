@@ -24,6 +24,8 @@ async def knowledge_search(query: str) -> dict:
 
 
 async def generate_quiz(topic: str, count: int = 5, difficulty: str = "medium", document_id: str | None = None) -> dict:
+    if not rag_engine.has_documents():
+        raise RuntimeError("Upload at least one PDF, TXT, or DOCX document before generating a quiz.")
     retrieval = await knowledge_search(topic)
     prompt = f"""Create a {difficulty}-difficulty quiz with exactly {count} questions about: {topic}
 Base every question only on this context:
@@ -71,6 +73,8 @@ Do not include markdown or claims outside the context."""
 
 
 async def generate_flashcards(topic: str, count: int = 8) -> dict:
+    if not rag_engine.has_documents():
+        raise RuntimeError("Upload at least one PDF, TXT, or DOCX document before generating flashcards.")
     retrieval = await knowledge_search(topic)
     prompt = f"""Create exactly {count} academic flashcards about {topic} using only this context:
 {retrieval['answer']}

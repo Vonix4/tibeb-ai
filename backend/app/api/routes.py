@@ -261,6 +261,8 @@ def delete_document(document_id: str):
 
 @router.post("/quizzes/generate")
 async def generate_quiz(request: QuizGenerateRequest):
+    if not rag_engine.has_documents():
+        raise HTTPException(status_code=400, detail="Upload at least one PDF, TXT, or DOCX document before generating a quiz.")
     from app.agent.tools import generate_quiz
     result = await generate_quiz(request.topic, request.count, request.difficulty, request.document_id)
     quiz = result["quiz"]
@@ -311,6 +313,8 @@ def submit_quiz(quiz_id: str, request: QuizSubmitRequest):
 
 @router.post("/flashcards/generate")
 async def generate_flashcard_set(request: FlashcardGenerateRequest):
+    if not rag_engine.has_documents():
+        raise HTTPException(status_code=400, detail="Upload at least one PDF, TXT, or DOCX document before generating flashcards.")
     result = await generate_flashcards(request.topic, request.count)
     flashcard_id = str(uuid.uuid4())
     created_at = utc_now()
@@ -355,3 +359,13 @@ def dashboard():
         "recommendations": recommendations,
         "recent_activity": [dict(row) for row in recent],
     }
+
+
+@router.delete("/quizzes/{quiz_id}")
+def delete_quiz(quiz_id: str):
+    with db_session() as db:
+        row = db.execute("SELECT id FROM quizzes WHERE id = ?", (quiz_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Quiz not found")
+        db.execute("DELETE FROM quizzes WHERE id = ?", (quiz_id,))
+    return {"deleted": True, "id": quiz_id}

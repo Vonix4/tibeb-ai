@@ -147,5 +147,15 @@ class RagEngine:
             # Index removal is best-effort; persisted metadata and uploads are still removed safely.
             pass
 
+    def has_documents(self) -> bool:
+        try:
+            from app.database import db_session
+            with db_session() as db:
+                return db.execute(
+                    "SELECT EXISTS(SELECT 1 FROM documents WHERE status='ready')"
+                ).fetchone()[0] == 1
+        except Exception:
+            return False
+
 
 rag_engine = RagEngine()
