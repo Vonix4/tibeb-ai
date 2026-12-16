@@ -1,0 +1,21 @@
+export type Source = { document: string; page?: number | null; chunk?: string | null };
+export type Activity = { status: string; tool: string };
+export type ChatResponse = {
+  answer: string;
+  conversation_id: string;
+  sources: Source[];
+  activity: Activity[];
+  structured_type?: "quiz" | "flashcards" | "summary" | null;
+  structured_data?: Record<string, unknown> | unknown[] | null;
+};
+export type ConversationSummary = { id: string; title: string; created_at: string; updated_at: string };
+export type ConversationMessage = { id: string; role: "user" | "assistant"; content: string; created_at: string };
+export type ConversationDetail = ConversationSummary & { messages: ConversationMessage[] };
+export type DocumentItem = { id: string; filename: string; file_type: string; status: string; created_at: string };
+export type QuizQuestion = { id: string; type: string; question: string; options?: string[]; answer: string; explanation: string; topic: string; source?: string };
+export type QuizSummary = { id: string; title: string; topic: string; difficulty: string; document_id?: string | null; created_at: string };
+export type Quiz = QuizSummary & { questions: QuizQuestion[]; sources?: Source[] };
+export type QuizDetail = { question_id: string; question: string; correct: boolean; correct_answer: string; explanation: string; weak_topic?: string };
+export type QuizResult = { score: number; total_questions: number; percentage: number; weak_topics: string[]; details: QuizDetail[] };
+export type Flashcard = { question: string; answer: string; explanation?: string };
+export type FlashcardSet = { id: string; title: string; cards: Flashcard[]; document_id?: string | null; created_at: string; sources?: Source[] };

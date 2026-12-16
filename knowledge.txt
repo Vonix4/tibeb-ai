@@ -1,0 +1,16 @@
+Python is a high-level programming language.
+
+Python supports multiple programming paradigms,
+including object-oriented, procedural, and functional programming.
+
+A list is a mutable data structure that can store
+multiple elements. Lists are created using square brackets.
+
+A tuple is an immutable data structure.
+Tuples are created using parentheses.
+
+A dictionary stores data in key-value pairs.
+
+Functions are reusable blocks of code that perform
+a specific task. They are defined using the def keyword.
+    
