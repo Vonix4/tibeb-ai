@@ -39,29 +39,17 @@ class RagEngine:
                 try:
                     storage_context = StorageContext.from_defaults(persist_dir=str(VECTOR_STORE_DIR))
                     self._index = load_index_from_storage(storage_context)
-                    return
                 except Exception:
                     self._index = None
-
-            if not KNOWLEDGE_FILE.exists():
-                raise RuntimeError(f"Knowledge source not found: {KNOWLEDGE_FILE}")
-
-            documents = SimpleDirectoryReader(
-                input_files=[str(KNOWLEDGE_FILE)]
-            ).load_data()
-            self._index = VectorStoreIndex.from_documents(documents)
-            self._index.storage_context.persist(persist_dir=str(VECTOR_STORE_DIR))
 
     def query(self, question: str):
         self.initialize()
         if self._index is None:
-            raise RuntimeError("RAG index is unavailable")
+            return "No documents have been uploaded yet. Ask the user to upload a PDF, TXT, or DOCX document before using document-grounded study tools."
         return self._index.as_query_engine().query(question)
 
     def ingest_document(self, file_path: Path) -> None:
         self.initialize()
-        if self._index is None:
-            raise RuntimeError("RAG index is unavailable")
 
         documents = SimpleDirectoryReader(input_files=[str(file_path)]).load_data()
         if not documents:
@@ -69,7 +57,12 @@ class RagEngine:
 
         for document in documents:
             document.metadata["file_name"] = file_path.name
-            self._index.insert(document)
+
+        if self._index is None:
+            self._index = VectorStoreIndex.from_documents(documents)
+        else:
+            for document in documents:
+                self._index.insert(document)
 
         self._index.storage_context.persist(persist_dir=str(VECTOR_STORE_DIR))
 

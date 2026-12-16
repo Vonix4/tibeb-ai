@@ -8,6 +8,9 @@ from app.rag.retrieval import rag_engine
 
 async def knowledge_search(query: str) -> dict:
     response = await asyncio.to_thread(rag_engine.query, query)
+    if isinstance(response, str):
+        return {"answer": response, "sources": []}
+
     sources = []
     for node in getattr(response, "source_nodes", []) or []:
         metadata = getattr(node, "metadata", {}) or {}

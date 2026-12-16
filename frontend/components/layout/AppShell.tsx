@@ -30,13 +30,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 	async function refreshConversations() {
 		const items = await api<ConversationSummary[]>("/api/conversations");
 		setConversations(items);
+		const activeConversationId = window.localStorage.getItem(ACTIVE_CONVERSATION_KEY);
+		if (activeConversationId && !items.some(item => item.id === activeConversationId)) {
+			window.localStorage.removeItem(ACTIVE_CONVERSATION_KEY);
+			setActiveId(undefined);
+		}
 	}
 
 	useEffect(() => {
 		let cancelled = false;
 		api<ConversationSummary[]>("/api/conversations")
 			.then(items => {
-				if (!cancelled) setConversations(items);
+				if (cancelled) return;
+				setConversations(items);
+				const activeConversationId = window.localStorage.getItem(ACTIVE_CONVERSATION_KEY);
+				if (activeConversationId && !items.some(item => item.id === activeConversationId)) {
+					window.localStorage.removeItem(ACTIVE_CONVERSATION_KEY);
+					setActiveId(undefined);
+				}
 			})
 			.catch(() => undefined);
 
