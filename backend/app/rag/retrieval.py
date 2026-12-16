@@ -6,7 +6,7 @@ from llama_index.core import load_index_from_storage
 from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
 from llama_index.llms.google_genai import GoogleGenAI
 
-from app.config import EMBED_MODEL, GOOGLE_API_KEY, KNOWLEDGE_FILE, LLM_MODEL, VECTOR_STORE_DIR
+from app.config import EMBED_MODEL, GOOGLE_API_KEY, LLM_MODEL, VECTOR_STORE_DIR
 
 
 class RagEngine:

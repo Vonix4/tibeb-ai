@@ -21,7 +21,6 @@ CORS_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
-KNOWLEDGE_FILE = PROJECT_ROOT / "knowledge.txt"
 VECTOR_STORE_DIR = BACKEND_DIR / "storage" / "vector_store"
 
 if not GOOGLE_API_KEY:
